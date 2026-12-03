@@ -2,8 +2,8 @@
 // served by jsDelivr (Wix's code bundler breaks native custom element classes, so it can't be bundled here).
 // Edit js/kb-academy.js, not this file. After changing any js/ file, run: bash tools/bump-version.sh
 (function () {
-  var VERSION = '202611112230';
-  var src = 'https://cdn.jsdelivr.net/gh/AZREFEREE/azref-site-files@731e941/js/kb-academy.js?v=' + VERSION;
+  var VERSION = '202612031725';
+  var src = 'https://cdn.jsdelivr.net/gh/AZREFEREE/azref-site-files@abd1460/js/kb-academy.js?v=' + VERSION;
   if (document.querySelector('script[src="' + src + '"]')) return;
   var s = document.createElement('script');
   s.src = src;
