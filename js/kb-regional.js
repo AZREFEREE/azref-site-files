@@ -585,7 +585,7 @@ function (document, location, history, KB) {
 (function(){
   var X=LIC, R=X.rows('regional-referee'), byT={}; R.forEach(function(r){byT[r.track]=r;});
   var EVAZ='Request each one at <a href="https://eval.azref.com">eval.azref.com</a> at least 24 hours before kickoff: $100 for Arizona referees, $150 out of state. Then check your scores with the <a href="#scores">8.0 average checker</a>.';
-  var fitAZ='ASRA runs the FIFA test a few times a season (<a href="fitness.html">how the test works</a>). The next ones:';
+  var fitAZ='ASRA runs the FIFA test a few times a season (<a href="fitness.html">how the test works</a>). '+(((window.ASRA&&window.ASRA.fitness)||[]).length?'The next ones:':'No dates are set right now. <a href="fitness.html#dates">Get an email when the next one is posted</a>.');
   var steps={
     'new':function(r){ var c=X.counter('asra-games-regional',[{label:'Games as Referee',n:25},{label:'Games as Assistant',n:15}]); return [
       {title:'Two seasons in a row as a Referee', body:X.list(r.prev), az:'Your license history is in your U.S. Soccer Learning Center profile. Former pros and C-license coaches: email ASRA first so U.S. Soccer can unlock the course.'},
