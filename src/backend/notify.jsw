@@ -1,0 +1,44 @@
+// backend/notify.jsw
+// "Tell me when it's posted" sign-ups from azref.com: the next fitness test, and new referee classes.
+// Saved to the CMS collection "NotifyList" (CMS > Notify Me Sign-ups). Admin-only: visitors never read it.
+// One row per person per list: signing up again with the same email updates the row instead of adding another.
+// Staff: filter List, email the people whose Status is "Waiting", then change Status to "Notified".
+import wixData from 'wix-data';
+import { ensureCollection } from 'backend/kb-collections';
+
+const COLLECTION = 'NotifyList';
+const OPTS = { suppressAuth: true };
+const LISTS = { fitness: 'Fitness test', course: 'New referee class' };
+// Same choices as "Pick your test type" on /fitness. The form's options are in js/kb-fitness.js and js/kb-home.js.
+const TESTS = ["Women's Regional", "Men's Regional / FIFA Women's Referee", "FIFA Men's Referee",
+  "FIFA Men's Assistant Referee", "FIFA Women's Assistant Referee", 'Not sure yet'];
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function s(v, max) { return String(v === undefined || v === null ? '' : v).trim().slice(0, max); }
+
+/** addNotify({ list, firstName, lastName, email, testType, page, website }) -> { ok, updated } | { ok: false, error, fields? } */
+export async function addNotify(data) {
+  data = data || {};
+  if (s(data.website, 50)) return { ok: true }; // honeypot: bots fill the hidden field
+
+  const m = { list: s(data.list, 20), firstName: s(data.firstName, 60), lastName: s(data.lastName, 60),
+    email: s(data.email, 200).toLowerCase(), testType: s(data.testType, 60), page: s(data.page, 40) };
+  const label = Object.prototype.hasOwnProperty.call(LISTS, m.list) ? LISTS[m.list] : '';
+  if (!label) return { ok: false, error: 'invalid', fields: [] };
+  const bad = ['firstName', 'lastName'].filter((k) => !m[k]);
+  if (!EMAIL_RE.test(m.email)) bad.push('email');
+  if (m.list === 'fitness' && TESTS.indexOf(m.testType) < 0) bad.push('testType');
+  if (bad.length) return { ok: false, error: 'invalid', fields: bad };
+
+  await ensureCollection(COLLECTION);
+  const now = new Date();
+  const row = { title: `${m.firstName} ${m.lastName}`, list: label, firstName: m.firstName, lastName: m.lastName, email: m.email,
+    testType: m.list === 'fitness' ? m.testType : '', page: m.page, status: 'Waiting', updatedAt: now };
+  const found = await wixData.query(COLLECTION).eq('email', m.email).eq('list', label).limit(1).find(OPTS);
+  if (found.items.length) {
+    await wixData.update(COLLECTION, Object.assign({}, found.items[0], row), OPTS);
+    return { ok: true, updated: true };
+  }
+  await wixData.insert(COLLECTION, Object.assign({ signedUpAt: now }, row), OPTS);
+  return { ok: true, updated: false };
+}

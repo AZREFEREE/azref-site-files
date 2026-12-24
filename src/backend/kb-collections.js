@@ -28,6 +28,12 @@ const SCHEMAS = {
       T('experience', 'Years refereeing'), T('shirtFit', 'Shirt fit'), T('shirtSize', 'Shirt size'), T('dietary', 'Dietary needs'),
       D('registeredAt', 'Registered at'), D('updatedAt', 'Updated at')]
   },
+  // "Tell me when it's posted" sign-ups (backend/notify.jsw). Admin-only.
+  NotifyList: {
+    displayName: 'Notify Me Sign-ups',
+    fields: [T('title', 'Name'), T('list', 'List'), T('testType', 'Test type'), T('email', 'Email'), T('firstName', 'First name'),
+      T('lastName', 'Last name'), T('status', 'Status'), T('page', 'Signed up on'), D('signedUpAt', 'Signed up'), D('updatedAt', 'Last updated')]
+  },
   // News posts: the homepage News list and the /news page. Anyone can read; staff add and edit posts in the CMS.
   News: {
     displayName: 'News',
