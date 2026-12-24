@@ -4,6 +4,7 @@
 import wixData from 'wix-data';
 import wixLocationFrontend from 'wix-location-frontend';
 import { ensureNews } from 'backend/news.jsw';
+import { addNotify } from 'backend/notify.jsw';
 
 /* Wix CMS collection IDs (CMS > collection > Settings shows the ID). */
 export const COLLECTIONS = {
@@ -129,4 +130,18 @@ export async function dynamicItem($w, id) {
 /** Send the answer to a kb-submit event back to the element. */
 export function sendResult(el, requestId, result) {
   el.setAttribute('result', JSON.stringify(Object.assign({}, result, { requestId })));
+}
+
+/** Pages with a "tell me when it's posted" form (home, become, fitness): save each sign-up and answer the form. */
+export function wireNotify(el) {
+  el.on('kb-submit', async (event) => {
+    const d = event.detail || {};
+    if (d.form !== 'notify') return;
+    let result;
+    try {
+      const r = await addNotify(d.data);
+      result = r && r.ok ? { ok: true, updated: !!r.updated } : { ok: false, fields: (r && r.fields) || [] };
+    } catch (err) { console.error('notify sign-up failed', err); result = { ok: false }; }
+    sendResult(el, d.requestId, result);
+  });
 }
